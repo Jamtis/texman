@@ -33,17 +33,17 @@ install_texman() {
 	    random_string=$(cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 12 | head -n 1)
         INSTALL_PATH=~/texman_$randomstring
     done
-	TEXMAN_FOLDER=$(readlink -f $INSTALL_PATH)
+	TEXMAN_FOLDER=$INSTALL_PATH
 
 	# setup .config folder
-	CONFIG_FOLDER=$(readlink -f $TEXMAN_FOLDER/.config)
+	CONFIG_FOLDER=$TEXMAN_FOLDER/.config
 	sudo rm -rf $CONFIG_FOLDER
 	mkdir -p $CONFIG_FOLDER
 	cp -r ./ $CONFIG_FOLDER
 	cd $CONFIG_FOLDER
 
 	# setup settings folder
-	SETTINGS_FOLDER=$(readlink -f $TEXMAN_FOLDER/.settings)
+	SETTINGS_FOLDER=$TEXMAN_FOLDER/.settings
 	sudo rm -rf $SETTINGS_FOLDER
 	# mkdir -p $SETTINGS_FOLDER
 	# cp settings.json $SETTINGS_FOLDER
@@ -52,8 +52,8 @@ install_texman() {
 	head /dev/urandom | tr -dc 'a-z0-9' | head -c 16 > ./password
 
 	# prepare service file
-	SERVICE_FILE=$(readlink -f ./texman)
-	RUN_FILE=$(readlink -f ./run-podman.sh)
+	SERVICE_FILE=./texman
+	RUN_FILE=./run-podman.sh
 	# add path to run-docker.sh to the service file / run as user
 	echo "command=$RUN_FILE" >> $SERVICE_FILE
 	echo "command_user=$USER" >> $SERVICE_FILE
