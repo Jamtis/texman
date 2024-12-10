@@ -27,6 +27,7 @@ install_docker() {
 
 install_texman() {
 	# setup texman folder
+	echo "INSTALL_PATH: $INSTALL_PATH"
 	while [ -f $INSTALL_PATH ]; do
 	    # create new folder if file already exists
 	    random_string=$(cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 12 | head -n 1)
