@@ -1,6 +1,6 @@
 FROM texlive/texlive
 
-RUN apt-get update
+RUN apt-get update -y
 RUN apt-get dist-upgrade -y
 RUN apt-get autoremove -y
 RUN apt-get autoclean -y
