@@ -19,4 +19,4 @@ if podman ps -a --format '{{.Names}}' | grep -q "^$CONTAINER_NAME$"; then
     podman rm $CONTAINER_NAME
 fi
 echo "CREATE NEW CONTAINER '$CONTAINER_NAME'"
-podman create --name $CONTAINER_NAME --net=host -e "PASSWORD=$PASSWORD" -v $EXT_PROJECTS_FOLDER:$INT_PROJECTS_FOLDER -v $EXT_SETTINGS_FOLDER:$INT_SETTINGS_FOLDER nicholasbrandt/texman
+podman create --name $CONTAINER_NAME --net=host -e "PASSWORD=$PASSWORD" -v $EXT_PROJECTS_FOLDER:$INT_PROJECTS_FOLDER -v $EXT_SETTINGS_FOLDER:$INT_SETTINGS_FOLDER --mount type=tmpfs,tmpfs-size=1000000000,dst=/temp_disk nicholasbrandt/texman

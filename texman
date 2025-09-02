@@ -6,7 +6,7 @@ depend() {
 
 start() {
     echo "STARTING TEXMAN"
-    max_attempts=30
+    max_attempts=10
     interval=.2
     attempt=1
     while [ $attempt -le $max_attempts ]; do
