@@ -10,6 +10,6 @@ RUN code-server --install-extension 'James-Yu.latex-workshop'
 
 RUN echo 'alias update_codeserver="curl -fsSL https://code-server.dev/install.sh | sh"' >> ~/.bashrc
 
-ADD start-container.sh /
+ADD start-server.sh /
 
-ENTRYPOINT ["sh", "/start-container.sh"]
+ENTRYPOINT ["sh", "/start-server.sh"]
