@@ -9,7 +9,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-INSTALL_PATH=${1:-~/texman}
+SERVICE_NAME=${1:-texman}
+PORT=${2:-8080}
+INSTALL_PATH=${3:-~/texman}
 
 # install docker rootless
 install_docker() {
@@ -28,60 +30,66 @@ install_docker() {
 
 install_texman() {
     # setup texman folder
+    echo "PORT: $PORT"
+    echo "SERVICE_NAME: $SERVICE_NAME"
     echo "INSTALL_PATH: $INSTALL_PATH"
     while [ -f $INSTALL_PATH ]; do
         # create new folder if file already exists
         random_string=$(cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 12 | head -n 1)
-        INSTALL_PATH=~/texman_$randomstring
+        INSTALL_PATH=~/${SERVICE_NAME}_$randomstring
     done
     TEXMAN_FOLDER=$INSTALL_PATH
     mkdir -p $TEXMAN_FOLDER
 
     # setup .config folder
+    echo "Setting up CONFIG_FOLDER $CONFIG_FOLDER"
     CONFIG_FOLDER=$TEXMAN_FOLDER/.config
     sudo rm -rf $CONFIG_FOLDER
     mkdir -p $CONFIG_FOLDER
     cp -r ./ $CONFIG_FOLDER
     cd $CONFIG_FOLDER
+    echo "CONFIG_FOLDER set up."
 
     # setup settings folder
+    echo "Setting up SETTINGS_FOLDER $SETTINGS_FOLDER"
     SETTINGS_FOLDER=$TEXMAN_FOLDER/.settings
     sudo rm -rf $SETTINGS_FOLDER
     # mkdir -p $SETTINGS_FOLDER
     # cp settings.json $SETTINGS_FOLDER
+    echo "SETTINGS_FOLDER set up."
 
     # write password
+    echo "Generate and store new password"
     head /dev/urandom | tr -dc 'a-z0-9' | head -c 16 > $CONFIG_FOLDER/password
+    echo "Store PORT $PORT"
+    echo $PORT > $CONFIG_FOLDER/port
 
     # prepare service file
-    SERVICE_FILE=$CONFIG_FOLDER/texman
+    echo "Configure SERVICE_FILE $SERVICE_FILE"
+    SERVICE_FILE=$CONFIG_FOLDER/$SERVICE_NAME
     RUN_FILE=$CONFIG_FOLDER/run-podman.sh
     # add path to run-docker.sh to the service file / run as user
     echo "command=$RUN_FILE" >> $SERVICE_FILE
     echo "command_user=$USER" >> $SERVICE_FILE
-    echo "command_args=$CONFIG_FOLDER" >> $SERVICE_FILE
+    echo "command_arg_service_name=$SERVICE_NAME" >> $SERVICE_FILE
+    echo "command_arg_config_folder=$CONFIG_FOLDER" >> $SERVICE_FILE
 
     # prepare service symlink
-    SERVICE_SYMLINK='/etc/init.d/texman'
+    echo "Setting up SERVICE_LINK $SERVICE_LINK"
+    SERVICE_SYMLINK=/etc/init.d/$SERVICE_NAME
     sudo rm -f $SERVICE_SYMLINK
     sudo ln -s $SERVICE_FILE $SERVICE_SYMLINK
     # only root should write / otherwise user could inject su code
     sudo chmod 744 $SERVICE_FILE
 	
-    echo "setup files installed"
-
-    # TODO: add certificate
-    # sleep 5
-    # sudo rm -f /usr/local/share/ca-certificates/localhost.crt
-    # sudo ln -s $SETTINGS_FOLDER/localhost.crt /usr/local/share/ca-certificates/localhost.crt
-    # sudo update-ca-certificates
+    echo "Setup files installed."
 }
 
 start_texman() {
     # start texman
-    sudo rc-update add texman default
-    sudo rc-service texman restart
-    echo "texman started"
+    sudo rc-update add $SERVICE_NAME default
+    sudo rc-service $SERVICE_NAME restart
+    echo "texman started."
 }
 
 # execute
