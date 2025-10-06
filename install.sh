@@ -61,12 +61,16 @@ install_texman() {
     # write password
     echo "Generate and store new password"
     head /dev/urandom | tr -dc 'a-z0-9' | head -c 16 > $CONFIG_FOLDER/password
+    sudo chown root:root $CONFIG_FOLDER/password
+    sudo chmod 600 $CONFIG_FOLDER/password
     echo "Store PORT $PORT"
     echo $PORT > $CONFIG_FOLDER/port
 
     # prepare service file
     SERVICE_FILE=$CONFIG_FOLDER/service-file
     echo "Configure SERVICE_FILE $SERVICE_FILE."
+    sudo chown root:root $SERVICE_FILE
+    sudo chmod 700 $SERVICE_FILE
     # add path to .sh to the service file / run as user
     echo "command_user=$USER" >> $SERVICE_FILE
     echo "CONTAINER_NAME=$CONTAINER_NAME" >> $SERVICE_FILE
