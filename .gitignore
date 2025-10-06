@@ -1,0 +1,4 @@
+projects
+!.settings
+.settings/*
+password

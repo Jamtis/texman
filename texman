@@ -5,15 +5,14 @@ depend() {
 }
 
 start() {
-    echo "Starting service $command_arg_service_name..."
+    echo "Starting container $CONTAINER_NAME."
     max_attempts=10
     interval=1
     attempt=1
     while [ $attempt -le $max_attempts ]; do
-        # call run-podman.sh
+        # call start-server.sh
         # important to start as $USER / rootless
-        echo 'su $command_user -c "$command $command_arg_service_name $command_arg_config_folder"'
-        su $command_user -c "$command $command_arg_service_name $command_arg_config_folder"
+        su $command_user -c "podman restart $CONTAINER_NAME"
         if [ $? -eq 0 ]; then
             exit 0
         fi
@@ -21,12 +20,12 @@ start() {
         sleep $interval
         attempt=$((attempt + 1))
     done
+    echo "Started container $CONTAINER_NAME."
 }
 
 stop() {
-    echo "Stopping service $command_arg_service_name..."
+    echo "Stopping container $CONTAINER_NAME."
     # important to stop as $USER / rootless
-    su $command_user -c "podman stop $command_arg_service_name"
-    echo "stopped texman"
+    su $command_user -c "podman stop $CONTAINER_NAME"
+    echo "Stopped container $CONTAINER_NAME."
 }
-

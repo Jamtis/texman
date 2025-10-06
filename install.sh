@@ -42,16 +42,16 @@ install_texman() {
     mkdir -p $TEXMAN_FOLDER
 
     # setup .config folder
-    echo "Setting up CONFIG_FOLDER $CONFIG_FOLDER"
+    echo "Setting up CONFIG_FOLDER $CONFIG_FOLDER."
     CONFIG_FOLDER=$TEXMAN_FOLDER/.config
     sudo rm -rf $CONFIG_FOLDER
     mkdir -p $CONFIG_FOLDER
-    cp -r ./ $CONFIG_FOLDER
+    cp -r . $CONFIG_FOLDER
     cd $CONFIG_FOLDER
     echo "CONFIG_FOLDER set up."
 
     # setup settings folder
-    echo "Setting up SETTINGS_FOLDER $SETTINGS_FOLDER"
+    echo "Setting up SETTINGS_FOLDER $SETTINGS_FOLDER."
     SETTINGS_FOLDER=$TEXMAN_FOLDER/.settings
     sudo rm -rf $SETTINGS_FOLDER
     # mkdir -p $SETTINGS_FOLDER
@@ -65,17 +65,14 @@ install_texman() {
     echo $PORT > $CONFIG_FOLDER/port
 
     # prepare service file
-    echo "Configure SERVICE_FILE $SERVICE_FILE"
+    echo "Configure SERVICE_FILE $SERVICE_FILE."
     SERVICE_FILE=$CONFIG_FOLDER/$SERVICE_NAME
-    RUN_FILE=$CONFIG_FOLDER/run-podman.sh
-    # add path to run-docker.sh to the service file / run as user
-    echo "command=$RUN_FILE" >> $SERVICE_FILE
+    # add path to .sh to the service file / run as user
     echo "command_user=$USER" >> $SERVICE_FILE
-    echo "command_arg_service_name=$SERVICE_NAME" >> $SERVICE_FILE
-    echo "command_arg_config_folder=$CONFIG_FOLDER" >> $SERVICE_FILE
+    echo "CONTAINER_NAME=$CONTAINER_NAME" >> $SERVICE_FILE
 
     # prepare service symlink
-    echo "Setting up SERVICE_LINK $SERVICE_LINK"
+    echo "Setting up SERVICE_LINK $SERVICE_LINK."
     SERVICE_SYMLINK=/etc/init.d/$SERVICE_NAME
     sudo rm -f $SERVICE_SYMLINK
     sudo ln -s $SERVICE_FILE $SERVICE_SYMLINK
@@ -85,12 +82,17 @@ install_texman() {
     echo "Setup files installed."
 }
 
-start_texman() {
+start_texman_service() {
     # start texman
     sudo rc-update add $SERVICE_NAME default
     sudo rc-service $SERVICE_NAME restart
-    echo "texman started."
+    echo "Service $SERVICE_NAME started."
 }
 
-# execute
-install_docker && install_texman && start_texman
+# install docker (rerequisites)
+install_docker
+# install texman service
+install_texman
+# set up the podman container
+sh update_container.sh $CONTAINER_NAME $CONFIG_FOLDER
+start_texman_service
