@@ -10,8 +10,9 @@ cleanup() {
 trap cleanup EXIT
 
 SERVICE_NAME=${1:-texman}
+CONTAINER_NAME=$SERVICE_NAME
 PORT=${2:-8080}
-INSTALL_PATH=${3:-~/texman}
+INSTALL_PATH=${3:-~/$SERVICE_NAME}
 
 # install docker rootless
 install_docker() {
@@ -42,17 +43,16 @@ install_texman() {
     mkdir -p $TEXMAN_FOLDER
 
     # setup .config folder
-    echo "Setting up CONFIG_FOLDER $CONFIG_FOLDER."
     CONFIG_FOLDER=$TEXMAN_FOLDER/.config
+    echo "Setting up CONFIG_FOLDER $CONFIG_FOLDER."
     sudo rm -rf $CONFIG_FOLDER
     mkdir -p $CONFIG_FOLDER
     cp -r . $CONFIG_FOLDER
-    cd $CONFIG_FOLDER
     echo "CONFIG_FOLDER set up."
 
-    # setup settings folder
-    echo "Setting up SETTINGS_FOLDER $SETTINGS_FOLDER."
+    # setup .settings folder
     SETTINGS_FOLDER=$TEXMAN_FOLDER/.settings
+    echo "Setting up SETTINGS_FOLDER $SETTINGS_FOLDER."
     sudo rm -rf $SETTINGS_FOLDER
     # mkdir -p $SETTINGS_FOLDER
     # cp settings.json $SETTINGS_FOLDER
@@ -65,15 +65,15 @@ install_texman() {
     echo $PORT > $CONFIG_FOLDER/port
 
     # prepare service file
+    SERVICE_FILE=$CONFIG_FOLDER/service-file
     echo "Configure SERVICE_FILE $SERVICE_FILE."
-    SERVICE_FILE=$CONFIG_FOLDER/$SERVICE_NAME
     # add path to .sh to the service file / run as user
     echo "command_user=$USER" >> $SERVICE_FILE
     echo "CONTAINER_NAME=$CONTAINER_NAME" >> $SERVICE_FILE
 
     # prepare service symlink
-    echo "Setting up SERVICE_LINK $SERVICE_LINK."
     SERVICE_SYMLINK=/etc/init.d/$SERVICE_NAME
+    echo "Setting up SERVICE_LINK $SERVICE_LINK."
     sudo rm -f $SERVICE_SYMLINK
     sudo ln -s $SERVICE_FILE $SERVICE_SYMLINK
     # only root should write / otherwise user could inject su code
@@ -94,5 +94,6 @@ install_docker
 # install texman service
 install_texman
 # set up the podman container
-sh update_container.sh $CONTAINER_NAME $CONFIG_FOLDER
+cd $CONFIG_FOLDER
+sh update-container.sh $CONTAINER_NAME
 start_texman_service

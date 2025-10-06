@@ -1,8 +1,6 @@
 #!/bin/bash
 
 CONTAINER_NAME=$1
-CONFIG_FOLDER=$2
-cd $CONFIG_FOLDER
 
 exec &> update-container.log
 
@@ -11,7 +9,6 @@ PORT=$(cat ./port)
 
 echo "Run podman container $CONTAINER_NAME."
 echo "PORT $PORT."
-echo "CONFIG_FOLDER $CONFIG_FOLDER."
 
 EXT_PROJECTS_FOLDER=$(readlink -f ../projects)
 mkdir -p $EXT_PROJECTS_FOLDER
