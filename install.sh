@@ -26,7 +26,7 @@ install_docker() {
     sudo su -c "echo tun >> /etc/modules"
     # add user ids
     sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$USER"
-    echo "podman installed"
+    echo "podman installed."
 }
 
 install_texman() {
@@ -63,7 +63,7 @@ install_texman() {
     head /dev/urandom | tr -dc 'a-z0-9' | head -c 16 > $CONFIG_FOLDER/password
     sudo chown root:root $CONFIG_FOLDER/password
     sudo chmod 600 $CONFIG_FOLDER/password
-    echo "Store PORT $PORT"
+    echo "Store PORT $PORT."
     echo $PORT > $CONFIG_FOLDER/port
 
     # prepare service file
@@ -100,4 +100,5 @@ install_texman
 # set up the podman container
 cd $CONFIG_FOLDER
 sh update-container.sh $CONTAINER_NAME
+# start the texman service
 start_texman_service
